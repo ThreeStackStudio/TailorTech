@@ -1,0 +1,38 @@
+<div class="history-container">
+  <div class="history-header">
+    <h1>Analysis History</h1>
+    <a routerLink="/analyze" class="new-btn">New Analysis</a>
+  </div>
+
+  @if (loading) {
+    <div class="loading">Loading history...</div>
+  }
+
+  @if (!loading && analyses.length === 0) {
+    <div class="empty-state">
+      <p>No analyses yet. Start by analyzing your first resume!</p>
+      <a routerLink="/analyze" class="cta-btn">Get Started</a>
+    </div>
+  }
+
+  @if (!loading && analyses.length > 0) {
+    <div class="analyses-list">
+      @for (analysis of analyses; track analysis.id) {
+        <a [routerLink]="['/result', analysis.id]" class="analysis-card">
+          <div class="card-top">
+            <span class="score" [class]="analysis.gap_analysis.match_score >= 75 ? 'high' : analysis.gap_analysis.match_score >= 50 ? 'mid' : 'low'">
+              {{ analysis.gap_analysis.match_score }}
+            </span>
+            <span class="date">{{ analysis.created_at | date:'medium' }}</span>
+          </div>
+          <div class="card-body">
+            <p class="job-preview">{{ truncate(analysis.job_description, 120) }}</p>
+          </div>
+          <div class="card-actions">
+            <button class="delete-btn" (click)="deleteAnalysis(analysis.id, $event)">Delete</button>
+          </div>
+        </a>
+      }
+    </div>
+  }
+</div>

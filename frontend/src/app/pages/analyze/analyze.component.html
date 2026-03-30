@@ -1,0 +1,68 @@
+<div class="analyze-container">
+  <div class="analyze-header">
+    <h1>Analyze Your Resume</h1>
+    <p>Paste your resume and the job description to get actionable feedback and a tailored cover letter.</p>
+  </div>
+
+  @if (error) {
+    <div class="error-banner">{{ error }}</div>
+  }
+
+  <div class="form-grid">
+    <div class="form-section">
+      <div class="section-header">
+        <h2>Resume</h2>
+        <button class="toggle-btn" (click)="toggleInputMode()">
+          {{ useFileUpload ? 'Paste text instead' : 'Upload PDF instead' }}
+        </button>
+      </div>
+
+      @if (useFileUpload) {
+        <div class="file-upload">
+          <input
+            type="file"
+            accept=".pdf"
+            (change)="onFileSelected($event)"
+            id="resumeFile"
+          />
+          <label for="resumeFile" class="file-label">
+            @if (selectedFile) {
+              <span>{{ selectedFile.name }}</span>
+            } @else {
+              <span>Choose a PDF file</span>
+            }
+          </label>
+        </div>
+      } @else {
+        <textarea
+          [(ngModel)]="resumeText"
+          placeholder="Paste your resume text here..."
+          rows="16"
+        ></textarea>
+      }
+    </div>
+
+    <div class="form-section">
+      <div class="section-header">
+        <h2>Job Description</h2>
+      </div>
+      <textarea
+        [(ngModel)]="jobDescription"
+        placeholder="Paste the target job description here..."
+        rows="16"
+      ></textarea>
+    </div>
+  </div>
+
+  <button
+    class="submit-btn"
+    [disabled]="!isValid || loading"
+    (click)="submit()"
+  >
+    @if (loading) {
+      <span class="spinner"></span> Analyzing...
+    } @else {
+      Analyze & Generate Cover Letter
+    }
+  </button>
+</div>

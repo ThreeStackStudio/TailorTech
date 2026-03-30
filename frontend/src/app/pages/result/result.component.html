@@ -1,0 +1,57 @@
+<div class="result-container">
+  @if (loading) {
+    <div class="loading">Loading analysis...</div>
+  }
+
+  @if (error) {
+    <div class="error-banner">{{ error }}</div>
+  }
+
+  @if (analysis) {
+    <div class="result-header">
+      <h1>Analysis Results</h1>
+      <a routerLink="/analyze" class="new-btn">New Analysis</a>
+    </div>
+
+    <!-- Gap Analysis -->
+    <div class="card">
+      <h2>Resume Gap Analysis</h2>
+
+      <div class="score-section">
+        <div class="score-circle" [class]="getScoreClass(analysis.gap_analysis.match_score)">
+          <span class="score-value">{{ analysis.gap_analysis.match_score }}</span>
+          <span class="score-label">Match</span>
+        </div>
+      </div>
+
+      <div class="subsection">
+        <h3>Missing Keywords</h3>
+        <div class="keyword-chips">
+          @for (keyword of analysis.gap_analysis.missing_keywords; track keyword) {
+            <span class="chip">{{ keyword }}</span>
+          }
+        </div>
+      </div>
+
+      <div class="subsection">
+        <h3>Bullet Point Suggestions</h3>
+        <ul class="suggestions">
+          @for (suggestion of analysis.gap_analysis.bullet_suggestions; track suggestion) {
+            <li>{{ suggestion }}</li>
+          }
+        </ul>
+      </div>
+    </div>
+
+    <!-- Cover Letter -->
+    <div class="card">
+      <div class="card-header">
+        <h2>Generated Cover Letter</h2>
+        <button class="download-btn" (click)="downloadPdf()">Download PDF</button>
+      </div>
+      <div class="cover-letter">
+        {{ analysis.cover_letter }}
+      </div>
+    </div>
+  }
+</div>
