@@ -1,19 +1,27 @@
 .history-container {
-  max-width: 900px;
+  max-width: 1400px;
   margin: 2rem auto;
   padding: 0 1.5rem;
 }
 
+// ── Header ──────────────────────────────────────────────────────────────────
+
 .history-header {
   display: flex;
   justify-content: space-between;
-  align-items: center;
+  align-items: flex-start;
   margin-bottom: 2rem;
 
   h1 {
     font-size: 2rem;
     color: #eee;
+    margin: 0 0 0.25rem;
   }
+}
+
+.total-count {
+  font-size: 0.875rem;
+  color: #666;
 }
 
 .new-btn {
@@ -23,11 +31,10 @@
   border-radius: 6px;
   text-decoration: none;
   font-weight: 500;
+  white-space: nowrap;
   transition: background 0.2s;
 
-  &:hover {
-    background: #d63851;
-  }
+  &:hover { background: #d63851; }
 }
 
 .loading {
@@ -57,23 +64,89 @@
   font-size: 1rem;
 }
 
-.analyses-list {
-  display: flex;
-  flex-direction: column;
+// ── Kanban Board ─────────────────────────────────────────────────────────────
+
+.kanban-board {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
   gap: 1rem;
+  align-items: start;
+
+  @media (max-width: 1100px) {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  @media (max-width: 700px) {
+    grid-template-columns: 1fr;
+  }
 }
 
-.analysis-card {
+.kanban-col {
+  background: #0d1526;
+  border-radius: 12px;
+  padding: 0.75rem;
+  min-height: 200px;
+  border-top: 3px solid;
+
+  &.col-saved        { border-top-color: #2a3a5c; }
+  &.col-applied      { border-top-color: #3d6bc9; }
+  &.col-interviewing { border-top-color: #c97c3d; }
+  &.col-offer        { border-top-color: #3dc97c; }
+  &.col-rejected     { border-top-color: #555; }
+}
+
+.col-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.75rem;
+  padding: 0 0.25rem;
+}
+
+.col-label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  color: #aaa;
+}
+
+.col-count {
+  background: #1f2b47;
+  color: #777;
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.1rem 0.5rem;
+  border-radius: 10px;
+}
+
+.col-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.col-empty {
+  text-align: center;
+  color: #444;
+  font-size: 0.8rem;
+  padding: 1.5rem 0;
+}
+
+// ── Kanban Card ──────────────────────────────────────────────────────────────
+
+.kanban-card {
   display: block;
   background: #16213e;
   border: 1px solid #1f2b47;
-  border-radius: 10px;
-  padding: 1.25rem;
+  border-radius: 8px;
+  padding: 0.9rem;
   text-decoration: none;
-  transition: border-color 0.2s;
+  transition: border-color 0.15s, transform 0.15s;
 
   &:hover {
     border-color: #e94560;
+    transform: translateY(-1px);
   }
 }
 
@@ -81,56 +154,93 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 0.75rem;
+  margin-bottom: 0.6rem;
 }
 
-.score {
-  font-weight: 700;
-  font-size: 1.25rem;
-  padding: 0.2rem 0.6rem;
-  border-radius: 6px;
+.grade-pill {
+  font-size: 0.75rem;
+  font-weight: 800;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid;
 
-  &.high {
-    color: #00c853;
-    background: #00c85315;
-  }
-
-  &.mid {
-    color: #ffc107;
-    background: #ffc10715;
-  }
-
-  &.low {
-    color: #e94560;
-    background: #e9456015;
-  }
+  &.grade-a { border-color: #00c853; color: #00c853; }
+  &.grade-b { border-color: #69f0ae; color: #69f0ae; }
+  &.grade-c { border-color: #ffc107; color: #ffc107; }
+  &.grade-d { border-color: #ff9800; color: #ff9800; }
+  &.grade-f { border-color: #e94560; color: #e94560; }
 }
 
-.date {
+.card-score {
+  font-size: 0.8rem;
   color: #666;
-  font-size: 0.85rem;
+  font-weight: 600;
 }
 
-.job-preview {
-  color: #aaa;
-  font-size: 0.9rem;
-  line-height: 1.5;
+.card-title {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #ddd;
+  line-height: 1.3;
+  margin-bottom: 0.2rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.card-company {
+  font-size: 0.775rem;
+  color: #888;
+  margin-bottom: 0.5rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.card-date {
+  font-size: 0.725rem;
+  color: #555;
+  margin-bottom: 0.6rem;
 }
 
 .card-actions {
   display: flex;
-  justify-content: flex-end;
-  margin-top: 0.75rem;
+  gap: 0.4rem;
+  align-items: center;
+  margin-top: 0.25rem;
+}
+
+.move-btn {
+  flex: 1;
+  background: none;
+  border: 1px solid #2a3a5c;
+  color: #7aabff;
+  padding: 0.25rem 0.5rem;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 0.725rem;
+  white-space: nowrap;
+  transition: all 0.15s;
+
+  &:hover {
+    background: #1a2d50;
+    border-color: #7aabff;
+  }
 }
 
 .delete-btn {
   background: none;
-  border: 1px solid #444;
-  color: #888;
-  padding: 0.3rem 0.75rem;
+  border: 1px solid #2a2a2a;
+  color: #555;
+  padding: 0.25rem 0.5rem;
   border-radius: 4px;
   cursor: pointer;
-  font-size: 0.8rem;
+  font-size: 0.725rem;
+  transition: all 0.15s;
 
   &:hover {
     border-color: #e94560;

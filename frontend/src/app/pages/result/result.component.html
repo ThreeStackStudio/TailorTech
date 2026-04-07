@@ -9,20 +9,111 @@
 
   @if (analysis) {
     <div class="result-header">
-      <h1>Analysis Results</h1>
-      <a routerLink="/analyze" class="new-btn">New Analysis</a>
+      <div class="header-left">
+        <h1>
+          {{ analysis.job_title || 'Analysis Results' }}
+          @if (analysis.company) {
+            <span class="company">@ {{ analysis.company }}</span>
+          }
+        </h1>
+      </div>
+      <div class="header-right">
+        <div class="status-control">
+          <select
+            [ngModel]="analysis.status"
+            (ngModelChange)="onStatusChange($event)"
+            [disabled]="statusUpdating"
+            class="status-select"
+            [class]="'status-' + analysis.status"
+          >
+            @for (opt of statusOptions; track opt.value) {
+              <option [value]="opt.value">{{ opt.label }}</option>
+            }
+          </select>
+        </div>
+        <a routerLink="/analyze" class="new-btn">New Analysis</a>
+      </div>
+    </div>
+
+    <!-- Score Card -->
+    <div class="card score-card">
+      <div class="score-main">
+        <div class="grade-badge" [class]="gradeClass(analysis.gap_analysis.grade)">
+          {{ analysis.gap_analysis.grade }}
+        </div>
+        <div class="score-detail">
+          <div class="score-number" [class]="getScoreClass(analysis.gap_analysis.match_score)">
+            {{ analysis.gap_analysis.match_score }}<span class="score-denom">/100</span>
+          </div>
+          <div class="score-label">Composite Match Score</div>
+        </div>
+      </div>
+
+      <div class="dimensions">
+        <div class="dimension-row">
+          <div class="dimension-label">
+            <span class="dim-name">Technical Fit</span>
+            <span class="dim-score">{{ analysis.gap_analysis.dimensions.technical_fit.score }}/10</span>
+          </div>
+          <div class="dim-bar-track">
+            <div
+              class="dim-bar"
+              [class]="dimensionBarClass(analysis.gap_analysis.dimensions.technical_fit.score)"
+              [style.width]="dimensionBarWidth(analysis.gap_analysis.dimensions.technical_fit.score)"
+            ></div>
+          </div>
+          <p class="dim-notes">{{ analysis.gap_analysis.dimensions.technical_fit.notes }}</p>
+        </div>
+
+        <div class="dimension-row">
+          <div class="dimension-label">
+            <span class="dim-name">Role Quality</span>
+            <span class="dim-score">{{ analysis.gap_analysis.dimensions.role_quality.score }}/10</span>
+          </div>
+          <div class="dim-bar-track">
+            <div
+              class="dim-bar"
+              [class]="dimensionBarClass(analysis.gap_analysis.dimensions.role_quality.score)"
+              [style.width]="dimensionBarWidth(analysis.gap_analysis.dimensions.role_quality.score)"
+            ></div>
+          </div>
+          <p class="dim-notes">{{ analysis.gap_analysis.dimensions.role_quality.notes }}</p>
+        </div>
+
+        <div class="dimension-row">
+          <div class="dimension-label">
+            <span class="dim-name">ATS Optimization</span>
+            <span class="dim-score">{{ analysis.gap_analysis.dimensions.ats_optimization.score }}/10</span>
+          </div>
+          <div class="dim-bar-track">
+            <div
+              class="dim-bar"
+              [class]="dimensionBarClass(analysis.gap_analysis.dimensions.ats_optimization.score)"
+              [style.width]="dimensionBarWidth(analysis.gap_analysis.dimensions.ats_optimization.score)"
+            ></div>
+          </div>
+          <p class="dim-notes">{{ analysis.gap_analysis.dimensions.ats_optimization.notes }}</p>
+        </div>
+      </div>
+
+      @if (analysis.gap_analysis.ats_flags.length > 0) {
+        <div class="ats-flags">
+          <h3>ATS Flags</h3>
+          <ul>
+            @for (flag of analysis.gap_analysis.ats_flags; track flag) {
+              <li>
+                <span class="flag-icon">&#9888;</span>
+                {{ flag }}
+              </li>
+            }
+          </ul>
+        </div>
+      }
     </div>
 
     <!-- Gap Analysis -->
     <div class="card">
       <h2>Resume Gap Analysis</h2>
-
-      <div class="score-section">
-        <div class="score-circle" [class]="getScoreClass(analysis.gap_analysis.match_score)">
-          <span class="score-value">{{ analysis.gap_analysis.match_score }}</span>
-          <span class="score-label">Match</span>
-        </div>
-      </div>
 
       <div class="subsection">
         <h3>Missing Keywords</h3>

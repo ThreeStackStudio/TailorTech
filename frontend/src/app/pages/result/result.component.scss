@@ -20,16 +20,56 @@
   margin-bottom: 1.5rem;
 }
 
+// ── Header ──────────────────────────────────────────────────────────────────
+
 .result-header {
   display: flex;
   justify-content: space-between;
-  align-items: center;
+  align-items: flex-start;
   margin-bottom: 2rem;
+  gap: 1rem;
 
   h1 {
-    font-size: 2rem;
+    font-size: 1.6rem;
     color: #eee;
+    line-height: 1.3;
   }
+
+  .company {
+    color: #888;
+    font-weight: 400;
+  }
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-shrink: 0;
+}
+
+.status-select {
+  background: #16213e;
+  border: 1px solid #2a3a5c;
+  border-radius: 6px;
+  color: #ccc;
+  padding: 0.4rem 0.75rem;
+  font-size: 0.875rem;
+  cursor: pointer;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23666' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.6rem center;
+  padding-right: 2rem;
+
+  &.status-saved       { border-color: #2a3a5c; color: #aaa; }
+  &.status-applied     { border-color: #3d6bc9; color: #7aabff; }
+  &.status-interviewing { border-color: #c97c3d; color: #ffbe7a; }
+  &.status-offer       { border-color: #3dc97c; color: #7affbe; }
+  &.status-rejected    { border-color: #c93d5c; color: #ff7a9a; }
+
+  &:disabled { opacity: 0.6; cursor: not-allowed; }
+  &:focus { outline: none; border-color: #e94560; }
 }
 
 .new-btn {
@@ -40,6 +80,7 @@
   border-radius: 6px;
   text-decoration: none;
   font-weight: 500;
+  white-space: nowrap;
   transition: all 0.2s;
 
   &:hover {
@@ -47,6 +88,8 @@
     color: white;
   }
 }
+
+// ── Card ────────────────────────────────────────────────────────────────────
 
 .card {
   background: #16213e;
@@ -68,49 +111,165 @@
   align-items: center;
 }
 
-.score-section {
-  display: flex;
-  justify-content: center;
-  margin-bottom: 1.5rem;
+// ── Score Card ───────────────────────────────────────────────────────────────
+
+.score-card {
+  padding: 1.75rem;
 }
 
-.score-circle {
+.score-main {
   display: flex;
-  flex-direction: column;
+  align-items: center;
+  gap: 2rem;
+  margin-bottom: 2rem;
+}
+
+.grade-badge {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  display: flex;
   align-items: center;
   justify-content: center;
-  width: 120px;
-  height: 120px;
-  border-radius: 50%;
-  border: 4px solid;
+  font-size: 2.25rem;
+  font-weight: 800;
+  border: 3px solid;
+  flex-shrink: 0;
 
-  &.score-high {
-    border-color: #00c853;
-    .score-value { color: #00c853; }
-  }
-
-  &.score-mid {
-    border-color: #ffc107;
-    .score-value { color: #ffc107; }
-  }
-
-  &.score-low {
-    border-color: #e94560;
-    .score-value { color: #e94560; }
-  }
+  &.grade-a { border-color: #00c853; color: #00c853; background: #00c85310; }
+  &.grade-b { border-color: #69f0ae; color: #69f0ae; background: #69f0ae10; }
+  &.grade-c { border-color: #ffc107; color: #ffc107; background: #ffc10710; }
+  &.grade-d { border-color: #ff9800; color: #ff9800; background: #ff980010; }
+  &.grade-f { border-color: #e94560; color: #e94560; background: #e9456010; }
 }
 
-.score-value {
-  font-size: 2.5rem;
+.score-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.score-number {
+  font-size: 2.75rem;
   font-weight: 700;
+  line-height: 1;
+
+  .score-denom {
+    font-size: 1rem;
+    font-weight: 400;
+    color: #666;
+    margin-left: 2px;
+  }
+
+  &.score-high { color: #00c853; }
+  &.score-mid  { color: #ffc107; }
+  &.score-low  { color: #e94560; }
 }
 
 .score-label {
   font-size: 0.8rem;
   color: #888;
   text-transform: uppercase;
-  letter-spacing: 1px;
+  letter-spacing: 0.5px;
 }
+
+// ── Dimensions ───────────────────────────────────────────────────────────────
+
+.dimensions {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  margin-bottom: 1.5rem;
+}
+
+.dimension-row {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.dimension-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.dim-name {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #ccc;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+
+.dim-score {
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: #aaa;
+}
+
+.dim-bar-track {
+  height: 6px;
+  background: #0f1929;
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.dim-bar {
+  height: 100%;
+  border-radius: 3px;
+  transition: width 0.5s ease;
+
+  &.bar-high { background: #00c853; }
+  &.bar-mid  { background: #ffc107; }
+  &.bar-low  { background: #e94560; }
+}
+
+.dim-notes {
+  font-size: 0.8rem;
+  color: #777;
+  margin: 0;
+  line-height: 1.4;
+}
+
+// ── ATS Flags ────────────────────────────────────────────────────────────────
+
+.ats-flags {
+  border-top: 1px solid #1f2b47;
+  padding-top: 1.25rem;
+
+  h3 {
+    font-size: 0.8rem;
+    color: #aaa;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 0.75rem;
+  }
+
+  ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  li {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+    font-size: 0.875rem;
+    color: #e6a817;
+    line-height: 1.4;
+  }
+
+  .flag-icon {
+    flex-shrink: 0;
+    font-size: 0.875rem;
+  }
+}
+
+// ── Gap Analysis ─────────────────────────────────────────────────────────────
 
 .subsection {
   margin-bottom: 1.25rem;
@@ -154,6 +313,8 @@
     }
   }
 }
+
+// ── Cover Letter ─────────────────────────────────────────────────────────────
 
 .download-btn {
   background: #e94560;

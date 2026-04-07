@@ -13,6 +13,14 @@ import (
 	"github.com/google/uuid"
 )
 
+var validStatuses = map[string]bool{
+	"saved":       true,
+	"applied":     true,
+	"interviewing": true,
+	"offer":       true,
+	"rejected":    true,
+}
+
 type Handler struct {
 	llm          *services.LLMService
 	pdfParser    *services.PDFParser
@@ -35,7 +43,6 @@ func New(
 }
 
 // Analyze handles resume analysis and cover letter generation.
-// Accepts either JSON body with resume_text or multipart form with resume_file + job_description.
 func (h *Handler) Analyze(c *gin.Context) {
 	var resumeText, jobDescription string
 
@@ -49,7 +56,6 @@ func (h *Handler) Analyze(c *gin.Context) {
 		resumeText = req.ResumeText
 		jobDescription = req.JobDescription
 	} else {
-		// Multipart form — resume can be PDF file or text field
 		file, _, err := c.Request.FormFile("resume_file")
 		if err == nil {
 			defer file.Close()
@@ -75,7 +81,7 @@ func (h *Handler) Analyze(c *gin.Context) {
 		return
 	}
 
-	gapAnalysis, coverLetter, err := h.llm.Analyze(resumeText, jobDescription)
+	gapAnalysis, coverLetter, company, jobTitle, err := h.llm.Analyze(resumeText, jobDescription)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "analysis failed: " + err.Error()})
 		return
@@ -85,8 +91,11 @@ func (h *Handler) Analyze(c *gin.Context) {
 		ID:             uuid.New().String(),
 		ResumeText:     resumeText,
 		JobDescription: jobDescription,
+		Company:        company,
+		JobTitle:       jobTitle,
 		GapAnalysis:    *gapAnalysis,
 		CoverLetter:    coverLetter,
+		Status:         "saved",
 		CreatedAt:      time.Now().UTC(),
 	}
 
@@ -97,8 +106,11 @@ func (h *Handler) Analyze(c *gin.Context) {
 
 	c.JSON(http.StatusOK, models.AnalyzeResponse{
 		ID:          analysis.ID,
+		Company:     analysis.Company,
+		JobTitle:    analysis.JobTitle,
 		GapAnalysis: analysis.GapAnalysis,
 		CoverLetter: analysis.CoverLetter,
+		Status:      analysis.Status,
 		CreatedAt:   analysis.CreatedAt,
 	})
 }
@@ -127,6 +139,24 @@ func (h *Handler) GetAnalysis(c *gin.Context) {
 		return
 	}
 	c.JSON(http.StatusOK, analysis)
+}
+
+func (h *Handler) UpdateStatus(c *gin.Context) {
+	id := c.Param("id")
+	var req models.UpdateStatusRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "invalid request: " + err.Error()})
+		return
+	}
+	if !validStatuses[req.Status] {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "invalid status: must be one of saved, applied, interviewing, offer, rejected"})
+		return
+	}
+	if err := h.store.UpdateStatus(id, req.Status); err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to update status"})
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{"status": req.Status})
 }
 
 func (h *Handler) DeleteAnalysis(c *gin.Context) {

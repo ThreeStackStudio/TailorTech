@@ -3,6 +3,7 @@ package database
 import (
 	"database/sql"
 	"encoding/json"
+	"strings"
 	"time"
 
 	"github.com/amsan/tailortech/backend/internal/models"
@@ -29,7 +30,22 @@ func Init() (*sql.DB, error) {
 		return nil, err
 	}
 
+	// Migrate: add new columns for existing databases, ignore if they already exist.
+	for _, col := range []string{
+		`ALTER TABLE analyses ADD COLUMN company TEXT NOT NULL DEFAULT ''`,
+		`ALTER TABLE analyses ADD COLUMN job_title TEXT NOT NULL DEFAULT ''`,
+		`ALTER TABLE analyses ADD COLUMN status TEXT NOT NULL DEFAULT 'saved'`,
+	} {
+		if _, err := db.Exec(col); err != nil && !isDuplicateColumnError(err) {
+			return nil, err
+		}
+	}
+
 	return db, nil
+}
+
+func isDuplicateColumnError(err error) bool {
+	return strings.Contains(err.Error(), "duplicate column name")
 }
 
 type AnalysisStore struct {
@@ -47,22 +63,24 @@ func (s *AnalysisStore) Save(a *models.Analysis) error {
 	}
 
 	_, err = s.db.Exec(
-		`INSERT INTO analyses (id, resume_text, job_description, gap_analysis_json, cover_letter, created_at)
-		 VALUES (?, ?, ?, ?, ?, ?)`,
-		a.ID, a.ResumeText, a.JobDescription, string(gapJSON), a.CoverLetter, a.CreatedAt,
+		`INSERT INTO analyses (id, resume_text, job_description, gap_analysis_json, cover_letter, company, job_title, status, created_at)
+		 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+		a.ID, a.ResumeText, a.JobDescription, string(gapJSON), a.CoverLetter,
+		a.Company, a.JobTitle, a.Status, a.CreatedAt,
 	)
 	return err
 }
 
 func (s *AnalysisStore) GetByID(id string) (*models.Analysis, error) {
 	row := s.db.QueryRow(
-		`SELECT id, resume_text, job_description, gap_analysis_json, cover_letter, created_at
+		`SELECT id, resume_text, job_description, gap_analysis_json, cover_letter, company, job_title, status, created_at
 		 FROM analyses WHERE id = ?`, id,
 	)
 
 	var a models.Analysis
 	var gapJSON string
-	err := row.Scan(&a.ID, &a.ResumeText, &a.JobDescription, &gapJSON, &a.CoverLetter, &a.CreatedAt)
+	err := row.Scan(&a.ID, &a.ResumeText, &a.JobDescription, &gapJSON, &a.CoverLetter,
+		&a.Company, &a.JobTitle, &a.Status, &a.CreatedAt)
 	if err != nil {
 		return nil, err
 	}
@@ -76,7 +94,7 @@ func (s *AnalysisStore) GetByID(id string) (*models.Analysis, error) {
 
 func (s *AnalysisStore) List() ([]models.Analysis, error) {
 	rows, err := s.db.Query(
-		`SELECT id, resume_text, job_description, gap_analysis_json, cover_letter, created_at
+		`SELECT id, resume_text, job_description, gap_analysis_json, cover_letter, company, job_title, status, created_at
 		 FROM analyses ORDER BY created_at DESC`,
 	)
 	if err != nil {
@@ -88,7 +106,8 @@ func (s *AnalysisStore) List() ([]models.Analysis, error) {
 	for rows.Next() {
 		var a models.Analysis
 		var gapJSON string
-		if err := rows.Scan(&a.ID, &a.ResumeText, &a.JobDescription, &gapJSON, &a.CoverLetter, &a.CreatedAt); err != nil {
+		if err := rows.Scan(&a.ID, &a.ResumeText, &a.JobDescription, &gapJSON, &a.CoverLetter,
+			&a.Company, &a.JobTitle, &a.Status, &a.CreatedAt); err != nil {
 			return nil, err
 		}
 		if err := json.Unmarshal([]byte(gapJSON), &a.GapAnalysis); err != nil {
@@ -100,15 +119,19 @@ func (s *AnalysisStore) List() ([]models.Analysis, error) {
 	return analyses, nil
 }
 
+func (s *AnalysisStore) UpdateStatus(id, status string) error {
+	_, err := s.db.Exec(`UPDATE analyses SET status = ? WHERE id = ?`, status, id)
+	return err
+}
+
 func (s *AnalysisStore) Delete(id string) error {
 	_, err := s.db.Exec(`DELETE FROM analyses WHERE id = ?`, id)
 	return err
 }
 
-// Unused but included for completeness — will be useful if you add filtering.
 func (s *AnalysisStore) ListSince(since time.Time) ([]models.Analysis, error) {
 	rows, err := s.db.Query(
-		`SELECT id, resume_text, job_description, gap_analysis_json, cover_letter, created_at
+		`SELECT id, resume_text, job_description, gap_analysis_json, cover_letter, company, job_title, status, created_at
 		 FROM analyses WHERE created_at >= ? ORDER BY created_at DESC`, since,
 	)
 	if err != nil {
@@ -120,7 +143,8 @@ func (s *AnalysisStore) ListSince(since time.Time) ([]models.Analysis, error) {
 	for rows.Next() {
 		var a models.Analysis
 		var gapJSON string
-		if err := rows.Scan(&a.ID, &a.ResumeText, &a.JobDescription, &gapJSON, &a.CoverLetter, &a.CreatedAt); err != nil {
+		if err := rows.Scan(&a.ID, &a.ResumeText, &a.JobDescription, &gapJSON, &a.CoverLetter,
+			&a.Company, &a.JobTitle, &a.Status, &a.CreatedAt); err != nil {
 			return nil, err
 		}
 		if err := json.Unmarshal([]byte(gapJSON), &a.GapAnalysis); err != nil {

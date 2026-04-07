@@ -37,6 +37,10 @@ export class ApiService {
     return this.http.delete<void>(`${this.baseUrl}/analyses/${id}`);
   }
 
+  updateStatus(id: string, status: string): Observable<{ status: string }> {
+    return this.http.patch<{ status: string }>(`${this.baseUrl}/analyses/${id}/status`, { status });
+  }
+
   getCoverLetterPdfUrl(id: string): string {
     return `${this.baseUrl}/analyses/${id}/cover-letter/pdf`;
   }

@@ -34,7 +34,7 @@ func main() {
 
 	r.Use(cors.New(cors.Config{
 		AllowOrigins:     []string{"http://localhost:4200"},
-		AllowMethods:     []string{"GET", "POST", "PUT", "DELETE", "OPTIONS"},
+		AllowMethods:     []string{"GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"},
 		AllowHeaders:     []string{"Origin", "Content-Type", "Authorization"},
 		AllowCredentials: true,
 	}))
@@ -44,6 +44,7 @@ func main() {
 		api.POST("/analyze", h.Analyze)
 		api.GET("/analyses", h.ListAnalyses)
 		api.GET("/analyses/:id", h.GetAnalysis)
+		api.PATCH("/analyses/:id/status", h.UpdateStatus)
 		api.DELETE("/analyses/:id", h.DeleteAnalysis)
 		api.GET("/analyses/:id/cover-letter/pdf", h.DownloadCoverLetterPDF)
 	}

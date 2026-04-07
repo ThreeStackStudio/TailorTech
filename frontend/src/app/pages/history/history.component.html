@@ -1,37 +1,77 @@
 <div class="history-container">
   <div class="history-header">
-    <h1>Analysis History</h1>
-    <a routerLink="/analyze" class="new-btn">New Analysis</a>
+    <div>
+      <h1>Pipeline</h1>
+      @if (totalCount > 0) {
+        <span class="total-count">{{ totalCount }} application{{ totalCount !== 1 ? 's' : '' }}</span>
+      }
+    </div>
+    <a routerLink="/analyze" class="new-btn">+ New Analysis</a>
   </div>
 
   @if (loading) {
-    <div class="loading">Loading history...</div>
+    <div class="loading">Loading pipeline...</div>
   }
 
-  @if (!loading && analyses.length === 0) {
+  @if (!loading && totalCount === 0) {
     <div class="empty-state">
       <p>No analyses yet. Start by analyzing your first resume!</p>
       <a routerLink="/analyze" class="cta-btn">Get Started</a>
     </div>
   }
 
-  @if (!loading && analyses.length > 0) {
-    <div class="analyses-list">
-      @for (analysis of analyses; track analysis.id) {
-        <a [routerLink]="['/result', analysis.id]" class="analysis-card">
-          <div class="card-top">
-            <span class="score" [class]="analysis.gap_analysis.match_score >= 75 ? 'high' : analysis.gap_analysis.match_score >= 50 ? 'mid' : 'low'">
-              {{ analysis.gap_analysis.match_score }}
-            </span>
-            <span class="date">{{ analysis.created_at | date:'medium' }}</span>
+  @if (!loading && totalCount > 0) {
+    <div class="kanban-board">
+      @for (col of columns; track col.status) {
+        <div class="kanban-col" [class]="'col-' + col.status">
+          <div class="col-header">
+            <span class="col-label">{{ col.label }}</span>
+            <span class="col-count">{{ col.items.length }}</span>
           </div>
-          <div class="card-body">
-            <p class="job-preview">{{ truncate(analysis.job_description, 120) }}</p>
+
+          <div class="col-cards">
+            @for (analysis of col.items; track analysis.id) {
+              <a [routerLink]="['/result', analysis.id]" class="kanban-card">
+                <div class="card-top">
+                  <span class="grade-pill" [class]="gradeClass(analysis.gap_analysis.grade)">
+                    {{ analysis.gap_analysis.grade }}
+                  </span>
+                  <span class="card-score">{{ analysis.gap_analysis.match_score }}</span>
+                </div>
+
+                <div class="card-title">
+                  {{ analysis.job_title || 'Untitled Role' }}
+                </div>
+                @if (analysis.company) {
+                  <div class="card-company">{{ analysis.company }}</div>
+                }
+
+                <div class="card-date">{{ analysis.created_at | date:'MMM d' }}</div>
+
+                <div class="card-actions">
+                  @if (nextStatus(col.status)) {
+                    <button
+                      class="move-btn"
+                      (click)="moveStatus(analysis, nextStatus(col.status)!, $event)"
+                    >
+                      → {{ nextStatusLabel(col.status) }}
+                    </button>
+                  }
+                  <button
+                    class="delete-btn"
+                    (click)="deleteAnalysis(analysis.id, col.status, $event)"
+                  >
+                    ✕
+                  </button>
+                </div>
+              </a>
+            }
+
+            @if (col.items.length === 0) {
+              <div class="col-empty">No applications</div>
+            }
           </div>
-          <div class="card-actions">
-            <button class="delete-btn" (click)="deleteAnalysis(analysis.id, $event)">Delete</button>
-          </div>
-        </a>
+        </div>
       }
     </div>
   }
